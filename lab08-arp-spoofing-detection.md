@@ -162,7 +162,7 @@ sudo arpwatch -i eth0
 sudo tail -f /var/log/syslog | grep arpwatch
 ```
 
-📸 **Screenshot:** `images/08-arpwatch-alert.png` — *(arpwatch "changed ethernet address" / "flip flop" alert)*
+
 
 ### Detection Method 3 — Wireshark
 
@@ -176,7 +176,6 @@ Wireshark flags poisoning automatically:
 Also look for a **flood of unsolicited ARP replies** (many `ARP reply` packets with no matching requests) — a classic spoofing fingerprint.
 
 📸 **Screenshot:** `images/09-wireshark-duplicate-ip.png` — *(Wireshark showing "duplicate use of IP detected" warning)*
-📸 **Screenshot:** `images/10-wireshark-arp-flood.png` — *(the stream of forged ARP replies)*
 
 ---
 
@@ -203,7 +202,7 @@ On managed/enterprise switches, **DAI** validates every ARP packet against a tru
 - **Port security** (limits MACs per port)
 - **Encryption** (HTTPS/TLS, VPN, SSH) — even if traffic is intercepted, it stays unreadable *(ties to my Telnet-vs-SSH lab)*
 
-📸 **Screenshot:** `images/12-dai-packet-tracer.png` — *(optional: DAI config on a Packet Tracer switch)*
+
 
 ---
 
