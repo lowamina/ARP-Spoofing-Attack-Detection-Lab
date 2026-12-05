@@ -61,6 +61,7 @@ Poisoned:     192.168.56.1  →  ATTACKER's MAC      ← the lie
 
 All gateway-bound traffic now flows **through the attacker** = Man-in-the-Middle (on-path) attack.
 
+![description](images/01-arp-theory-diagram.png)
 📸 **Screenshot:** `images/01-arp-theory-diagram.png` — *(diagram of normal ARP vs poisoned ARP; can be drawn in Packet Tracer or a diagram tool)*
 
 ---
@@ -74,8 +75,9 @@ All gateway-bound traffic now flows **through the attacker** = Man-in-the-Middle
 | **Gateway** | VirtualBox Host-Only adapter | 192.168.56.1 | The impersonated device |
 
 > **Network mode:** VirtualBox **Host-Only Adapter** (or **Internal Network**) — fully isolated from the physical LAN and the internet. This guarantees the attack cannot escape the lab.
-
+![description](images/02-lab-topology.png)
 📸 **Screenshot:** `images/02-lab-topology.png` — *(VirtualBox network settings showing Host-Only mode)*
+![description](images/03-vm-ip-config.png)
 📸 **Screenshot:** `images/03-vm-ip-config.png` — *(`ip a` on attacker and victim showing their lab IPs)*
 
 ---
@@ -101,8 +103,9 @@ Note the **real MAC address** mapped to the gateway (`192.168.56.1`). This is th
 ```bash
 sudo arp-scan --localnet
 ```
-
+![description](images/04-baseline-arp-victim.png)
 📸 **Screenshot:** `images/04-baseline-arp-victim.png` — *(victim's ARP cache showing the REAL gateway MAC)*
+![description](images/05-arp-scan-attacker.png)
 📸 **Screenshot:** `images/05-arp-scan-attacker.png` — *(arp-scan output listing the gateway + victim)*
 
 > 📝 **Record the gateway's true MAC here:** `__:__:__:__:__:__`
@@ -131,7 +134,7 @@ sudo arpspoof -i eth0 -t 192.168.56.1 192.168.56.20
 ```bash
 sudo ettercap -T -i eth0 -M arp:remote /192.168.56.20// /192.168.56.1//
 ```
-
+![description](images/06-attack-running.png)
 📸 **Screenshot:** `images/06-attack-running.png` — *(arpspoof/ettercap actively sending forged replies)*
 
 ---
@@ -149,7 +152,7 @@ arp -a
 Compare the gateway's MAC against the **baseline** from Part 1. If `192.168.56.1` now shows the **attacker's MAC** → **poisoned!**
 
 🚩 **The tell-tale sign:** two different IPs (the gateway *and* the attacker) now map to the **same MAC address**, or the gateway's MAC has **changed** from the baseline.
-
+![description](images/07-poisoned-arp-cache.png)
 📸 **Screenshot:** `images/07-poisoned-arp-cache.png` — *(victim's ARP cache now showing the WRONG/attacker MAC for the gateway — side by side with the baseline)*
 
 ### Detection Method 2 — `arpwatch`
@@ -174,7 +177,7 @@ Wireshark flags poisoning automatically:
 > **"duplicate use of <IP> detected!"** — shown when two different MACs claim the same IP.
 
 Also look for a **flood of unsolicited ARP replies** (many `ARP reply` packets with no matching requests) — a classic spoofing fingerprint.
-
+![description](images/09-wireshark-duplicate-ip.png)
 📸 **Screenshot:** `images/09-wireshark-duplicate-ip.png` — *(Wireshark showing "duplicate use of IP detected" warning)*
 
 ---
@@ -191,7 +194,7 @@ sudo arp -s 192.168.56.1 <REAL_GATEWAY_MAC>
 arp -s 192.168.56.1 <REAL-GATEWAY-MAC>
 ```
 After this, re-run the attack — the cache should **no longer** be poisoned.
-
+![description](images/11-static-arp-defense.png)
 📸 **Screenshot:** `images/11-static-arp-defense.png` — *(static ARP entry set; attack no longer changes the cache)*
 
 ### 2. Dynamic ARP Inspection (DAI) — switch-level
